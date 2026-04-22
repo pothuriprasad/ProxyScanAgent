@@ -1,0 +1,39 @@
+# Temporary files and directories
+tmp/
+tmp1/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Reports and logs (optional - uncomment if you want to track these)
+# *.rpt
+# *.log
+
+# Generated HTML reports
+design_stats.html
+
+# Backup files
+*.bak
+*.backup
+*_backup
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-*
+
+# OS files
+Thumbs.db

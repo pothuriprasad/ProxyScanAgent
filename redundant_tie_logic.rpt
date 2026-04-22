@@ -1,0 +1,13 @@
+# ============================================================
+# Redundant Tie-Logic Report
+# Design    : par_base_fabric_slice_0.fill.opened.for.fill_28253.ndm:par_base_fabric_slice_0.design
+# Generated : 2026-03-16 09:36:43
+# Max depth : 50 flop stages
+# Mode      : REPORT ONLY
+# ============================================================
+
+--- Step 1: Detecting tie-high / tie-low sources ---
+  Tie cells (ref_name match) : 0
+  Tie nets  (net_type)       : 0
+
+  No tie sources found. Exiting.

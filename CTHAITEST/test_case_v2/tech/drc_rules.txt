@@ -1,0 +1,48 @@
+# ============================================================================
+# Design Rule Check (DRC) Rules
+# Technology: 7nm FinFET
+# ============================================================================
+# ROOT CAUSE: M3 layer spacing rules are strict
+# ============================================================================
+
+[METAL_LAYERS]
+M1: width=0.036um, spacing=0.040um, pitch=0.080um
+M2: width=0.036um, spacing=0.040um, pitch=0.080um
+M3: width=0.040um, spacing=0.048um, pitch=0.096um  # <- STRICT SPACING!
+M4: width=0.046um, spacing=0.052um, pitch=0.104um
+M5: width=0.064um, spacing=0.070um, pitch=0.140um
+M6: width=0.080um, spacing=0.088um, pitch=0.176um
+M7: width=0.120um, spacing=0.130um, pitch=0.260um
+M8: width=0.200um, spacing=0.220um, pitch=0.440um
+M9: width=0.400um, spacing=0.440um, pitch=0.880um
+
+[SPACING_RULES]
+# M3 layer has stricter spacing requirements than M1/M2
+# Minimum spacing for M3: 0.048um
+# This is causing DRC-045 violations when high-density placement
+# pushes wires too close together on M3
+
+M3_MIN_SPACING: 0.048um (parallel run length < 2um)
+M3_MIN_SPACING: 0.060um (parallel run length >= 2um)  # <- EVEN STRICTER!
+M3_MIN_SPACING: 0.080um (parallel run length >= 5um)
+
+[VIA_RULES]
+VIA2: enclosure=0.010um, spacing=0.050um
+VIA3: enclosure=0.012um, spacing=0.055um
+VIA_STACKING: max_stack=4, spacing=0.060um
+
+[DENSITY_RULES]
+MIN_DENSITY: 0.20 (per 50um x 50um window)
+MAX_DENSITY: 0.85 (per 50um x 50um window)
+
+# ============================================================================
+# DRC-045 ROOT CAUSE:
+# High placement density (0.78) combined with timing-driven routing
+# is causing wires on M3 to violate the 0.048um minimum spacing rule.
+#
+# SOLUTIONS:
+# 1. Reduce placement density in critical regions
+# 2. Use track assignment to spread M3 wires
+# 3. Allow router to use upper metal layers (M4/M5) for dense regions
+# 4. Add keepout regions around critical paths
+# ============================================================================

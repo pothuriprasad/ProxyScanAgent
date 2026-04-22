@@ -1,0 +1,141 @@
+================================================================================
+SCAN CHAIN INSERTION WITH PIN REWIRING - UPDATE SUMMARY
+================================================================================
+
+The insert_flops_to_scan_chains.tcl script has been enhanced to perform
+actual pin reconnections when inserting new flops into existing scan chains.
+
+================================================================================
+REWIRING LOGIC
+================================================================================
+
+When a new flop is inserted between two existing flops in a scan chain:
+
+BEFORE INSERTION:
+-----------------
+   [Existing_Flop]
+        |
+       SO (scan out)
+        |
+     [net_1] -----> SI (scan in) [Next_Flop]
+
+
+AFTER INSERTION:
+----------------
+   [Existing_Flop]
+        |
+       SO (scan ou)
+        |
+   [new_net] -----> SI (scan in) [NEW_FLOP]
+                         |
+                        SO (scan out)
+                         |
+                     [net_1] -----> SI (scan in) [Next_Flop]
+
+
+================================================================================
+IMPLEMENTATION STEPS
+================================================================================
+
+For each new flop inserted:
+
+1. IDENTIFY PINS:
+   - Find existing_flop's scan_out (SO) pin
+   - Find new_flop's scan_in (SI) pin  
+   - Find new_flop's scan_out (SO) pin
+
+2. GET ORIGINAL CONNECTIONS:
+   - Get the net connected to existing_flop's SO
+   - Identify all receivers on that net (next_flop's SI)
+
+3. DISCONNECT:
+   - Disconnect existing_flop's SO from original net
+
+4. CREATE NEW CONNECTION:
+   - Create new net: existing_flop/SO -> new_flop/SI
+   - Net name format: <existing_flop>_to_<new_flop>_scan
+
+5. PRESERVE DOWNSTREAM:
+   - Connect new_flop/SO to original net
+   - This maintains connection to next_flop
+
+================================================================================
+PIN DETECTION
+================================================================================
+
+The script uses multiple methods to find scan pins:
+
+1. Filter by attribute: -filter "scan_out == true"
+2. Common scan pin names:
+   - SO (Scan Out)
+   - SI (Scan In)
+   - Q (Output - fallback)
+   - D (Data - fallback)
+
+================================================================================
+OUTPUT REPORT FORMAT
+================================================================================
+
+Format: new_flop, target_chain, nearest_existing_flop, distance, rewire_status
+
+Where rewire_status is:
+  - REWIRED: Successfully reconnected pins
+  - REWIRE_FAILED: Found chain but pin connection failed
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+
+The report now includes:
+  - Total new flops to insert
+  - Successfully inserted
+    - Rewired successfully
+    - Rewire failed
+  - Failed to find chain
+
+================================================================================
+FUSION COMPILER COMMANDS USED
+================================================================================
+
+1. disconnect_net -objects <pin> <net>
+   - Disconnects a pin from a net
+
+2. create_net <net_name>
+   - Creates a new net
+
+3. connect_net <net_name> -objects <pin_list>
+   - Connects pins to a net
+
+4. get_nets -of_objects <pin>
+   - Gets the net connected to a pin
+
+5. get_pins -of_objects <net> -filter "direction == in"
+   - Gets input pins (receivers) on a net
+
+================================================================================
+USAGE
+================================================================================
+
+In Fusion Compiler:
+
+  source insert_flops_to_scan_chains.tcl
+  
+  insert_flops_to_scan_chains \
+    "/path/to/existing_chains.txt" \
+    "/path/to/new_flops.txt" \
+    "scan_chain_insertion_report.txt"
+
+Or use the generated command file:
+
+  source scan_chain_insertion_commands.tcl
+
+================================================================================
+CONSTRAINTS
+================================================================================
+
+- Maximum scan chain length: 395 flops
+- Bbox expansion step: 50 microns
+- Maximum search iterations: 100 (5000 micron radius)
+- Only sequential cells (is_sequential == true) are inserted
+
+================================================================================

@@ -1,0 +1,73 @@
+# ============================================================================
+# Timing Violations Report
+# cpu_core_top Design
+# Generated: Tue Dec 23 21:55:21 2025
+# ============================================================================
+
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 10
+Design : cpu_core_top
+Version: 2023.12
+Date   : Tue Dec 23 21:55:21 2025
+****************************************
+
+Operating Conditions: typical   Library: stdcell_hvt
+Wire Load Model Mode: top
+
+  Startpoint: cpu_core_inst/alu_inst/reg_a
+              (rising edge-triggered flip-flop clocked by clk_core)
+  Endpoint: cpu_core_inst/alu_inst/adder_inst/sum_reg
+            (rising edge-triggered flip-flop clocked by clk_core)
+  Path Group: clk_core
+  Path Type: max
+
+  Point                                    Incr       Path
+  -------------------------------------------------------------
+  clock clk_core (rise edge)              0.000      0.000
+  clock network delay (ideal)             0.050      0.050
+  cpu_core_inst/alu_inst/reg_a/CK (DFFQ) 0.000      0.050 r
+  cpu_core_inst/alu_inst/reg_a/Q (DFFQ)  0.120      0.170 r
+  cpu_core_inst/alu_inst/adder_inst/A[0] (ADDER32)
+                                          0.005      0.175 r
+  cpu_core_inst/alu_inst/adder_inst/U45/Y (AND2)
+                                          0.085      0.260 r
+  cpu_core_inst/alu_inst/adder_inst/U46/Y (XOR2)
+                                          0.095      0.355 r
+  cpu_core_inst/alu_inst/adder_inst/U47/Y (AND2)
+                                          0.090      0.445 r
+  cpu_core_inst/alu_inst/adder_inst/sum_reg/D (DFFQ)
+                                          0.000      0.445 r
+  data arrival time                                  0.445
+
+  clock clk_core (rise edge)              0.400      0.400
+  clock network delay (ideal)             0.000      0.400
+  cpu_core_inst/alu_inst/adder_inst/sum_reg/CK (DFFQ)
+                                          0.000      0.400 r
+  library setup time                      0.000      0.400
+  data required time                                 0.400
+  -------------------------------------------------------------
+  data required time                                 0.400
+  data arrival time                                 -0.445
+  -------------------------------------------------------------
+  slack (VIOLATED)                                  -0.045  # -45ps VIOLATION!
+
+# ============================================================================
+# TIMING-200 ROOT CAUSE:
+# The ALU adder path has 3 levels of logic (AND-XOR-AND) which takes
+# 270ps (85+95+90). Combined with register delays and clock network,
+# the total path is 445ps, exceeding the 400ps clock period by 45ps.
+#
+# SOLUTIONS:
+# 1. Use faster standard cell library (HVT -> LVT)
+# 2. Pipeline the adder to reduce combinational depth
+# 3. Increase clock period to 450ps or 500ps
+# 4. Apply sizing optimization to critical cells
+# 5. Reduce routing delay on critical nets
+# ============================================================================
+
+Total Negative Slack (TNS): -0.325ns
+Worst Negative Slack (WNS): -0.045ns
+Number of Violating Paths: 12

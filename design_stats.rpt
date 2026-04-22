@@ -1,0 +1,18 @@
+=== CELL COUNTS ===
+Total Leaf Cells     : 31321050
+Sequential Cells     : 73676
+ICG Cells            : 4180
+Buf/Inv Cells        : 0
+Combinational Cells  : 9004249
+Buf/Inv %            : 0.00%
+
+=== FLIP FLOP BREAKDOWN ===
+Total FF (non-ICG)   : 69496
+Single-bit FF        : 69496
+Multi-bit FF (MBIT)  : 0
+MBIT %               : 0.00%
+
+Error: Unknown attribute 'is_scan'. (FLT-005)
+Error: while parsing filter expression: 
+      	at 'is_sequential==true && is_scan==true && is_integrated_clock_gating_cell==false
+      	    ______________________^' (FLT-003)
